@@ -58,10 +58,8 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
-      - name: 检出本仓库
-        uses: actions/checkout@v4
 
       - name: 释放磁盘空间
         run: |
@@ -169,6 +167,7 @@ jobs:
         run: |
           cd kernel_workspace
           if [[ -n "${{ github.event.inputs.build_time }}" ]]; then
+            cd common
             wget https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/lib/libfakestat.so
             wget https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/lib/libfaketimeMT.so
             chmod 777 ./*.so
@@ -223,6 +222,7 @@ jobs:
 
       - name: 收集产物
         run: |
+          cd ..
           cd kernel_workspace
           mkdir -p ${{ github.workspace }}/out_dist
           # 不同分支的 dist 目录名可能不同，直接全量查找
