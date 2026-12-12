@@ -153,7 +153,7 @@ jobs:
           echo "更新子版本号..."
           if [[ -n "${{ github.event.inputs.sub_level }}" ]]; then
             echo "当前子版本号：$(cat common/Makefile | grep "SUBLEVEL = ")"
-            sed -i 's/SUBLEVEL = [0-9]*/SUBLEVEL = ${{ github.event.inputs.sub_level }}/g' common/Makefile
+            sudo sed -i 's/SUBLEVEL = [0-9]*/SUBLEVEL = ${{ github.event.inputs.sub_level }}/g' common/Makefile
             echo "新的子版本号：$(cat common/Makefile | grep "SUBLEVEL = ")"
           else
             echo “使用当前子版本号”
