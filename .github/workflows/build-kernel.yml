@@ -54,7 +54,7 @@ on:
         description: '构建时间（留空使用当前时间）'
         required: false
         type: string
-        default: ''
+        default: '2026-01-01 12:00:00'
 
 jobs:
   build:
