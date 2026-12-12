@@ -209,7 +209,6 @@ jobs:
             echo "--- 编译前环境时间: $(LD_PRELOAD=$PRELOAD_LIBS date) ---"
             echo "--- 编译前环境文件时间戳: ---"
             LD_PRELOAD=$PRELOAD_LIBS stat ./Makefile
-            done
           else
             echo "使用当前时间"
           fi
