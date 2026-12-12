@@ -224,6 +224,7 @@ jobs:
           cd kernel_workspace
           mkdir -p ${{ github.workspace }}/out_dist
           # 不同分支的 dist 目录名可能不同，直接全量查找
+          cp -r common/out/arch/arm64/boot/* ${{ github.workspace }}/out_dist
           find out -type d -name dist -exec cp -rv {}/. ${{ github.workspace }}/out_dist/ \; || true
           echo "----- 产物列表 -----"
           ls -lh ${{ github.workspace }}/out_dist/ || true
