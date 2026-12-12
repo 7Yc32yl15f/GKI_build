@@ -55,7 +55,11 @@ on:
         required: false
         type: string
         default: '2026-01-01 12:00:00'
-
+      sub_level:
+        description: '子版本号（留空使用当前子版本）'
+        required: false
+        type: string
+        default: '100'
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -146,6 +150,14 @@ jobs:
               sed -i "\$s|echo \"\\\$res\"|echo \"-${{ env.KERNEL_NAME }}\"|" "$f"
             done
           fi
+          echo "更新子版本号..."
+          if [[ -n "${{ github.event.inputs.sub_level }}" ]]; then
+            echo "当前子版本号：$(cat common/Makefile | grep "SUBLEVEL = ")"
+            sed -i 's/SUBLEVEL = [0-9]*/SUBLEVEL = ${{ github.event.inputs.sub_level }}/g' common/Makefile
+            echo "新的子版本号：$(cat common/Makefile | grep "SUBLEVEL = ")"
+          else
+            echo “使用当前子版本号”
+          fi
 
       - name: 克隆并复制文件
         if: inputs.file_copy
@@ -223,6 +235,10 @@ jobs:
         run: |
           cd kernel_workspace
           mkdir -p ${{ github.workspace }}/out_dist
+          ls -l common/out
+          ls -l common/out/arch
+          ls -l common/out/arch/arm
+          ls -l common/out/arch/arm64
           # 不同分支的 dist 目录名可能不同，直接全量查找
           cp -r common/out/arch/arm64/boot/* ${{ github.workspace }}/out_dist
           find out -type d -name dist -exec cp -rv {}/. ${{ github.workspace }}/out_dist/ \; || true
