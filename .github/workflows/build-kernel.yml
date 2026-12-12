@@ -1,11 +1,4 @@
-name: 编译GKI内核 (build.sh / Android 12-13)
-
-# ============================================================================
-#  适用范围：Android 通用内核 (GKI) android12-5.10 / android13-5.10 / android13-5.15
-# ============================================================================
-
-env:
-  KERNEL_NAME: 'android14-11-o-gca13bffobf09'
+name: 编译GKI内核
 
 on:
   workflow_dispatch:
@@ -145,10 +138,7 @@ jobs:
               sed -i "\$s|echo \"\\\$res\"|echo \"-${{ github.event.inputs.kernel_suffix }}\"|" "$f"
             done
           else
-            echo "当前内核版本后缀：${{ env.KERNEL_NAME }}"
-            for f in ./common/scripts/setlocalversion; do
-              sed -i "\$s|echo \"\\\$res\"|echo \"-${{ env.KERNEL_NAME }}\"|" "$f"
-            done
+            echo "使用当前内核版本后缀"
           fi
           echo "更新子版本号..."
           if [[ -n "${{ github.event.inputs.sub_level }}" ]]; then
