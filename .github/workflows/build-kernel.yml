@@ -261,7 +261,7 @@ jobs:
           ls -l common/out
           ls -l common/out/arch
           ls -l common/out/arch/arm
-          ls -l connon/out/arch/arm/vdso
+          ls -l common/out/arch/arm/vdso
           ls -l common/out/arch/arm64
           ls -l common/out/arch/arm64/boot
           # 不同分支的 dist 目录名可能不同，直接全量查找
