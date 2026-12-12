@@ -146,6 +146,7 @@ jobs:
             patch -p1 < unicode-bypass_fix_5.10-6.12.patch
             echo "添加补丁完成"
             rm -rf unicode-bypass_fix_5.10-6.12.patch
+            cd ..
           elif [[ "${{ github.event.inputs.zyc_patch }}" == "<6.1" ]]; then
             cd common
             wget https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/other_patch/unicode-bypass_fix_5.10-6.12.patch
@@ -155,6 +156,7 @@ jobs:
             echo "添加补丁完成"
             rm -rf unicode-bypass_fix_5.10-6.12.patch
             rm -rf unicode_bypass_fix2.patch
+            cd ..
           else
             echo "未添加补丁"
           fi
