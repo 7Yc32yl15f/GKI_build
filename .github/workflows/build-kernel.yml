@@ -33,6 +33,15 @@ on:
         required: true
         type: boolean
         default: 'true'
+      zyc_patch:
+        description: '是否修复零宽字符'
+        required: true
+        type: choice
+        default: 'false'
+        options:
+          - '>6.1'
+          - '<6.1'
+          - 'false'
       file_copy:
         description: '是否启用修补'
         required: true
@@ -127,6 +136,28 @@ jobs:
           curl -sSL https://github.com/cctv18/Baseband-guard/raw/master/setup.sh | bash
           sed -i '/^config LSM$/,/^help$/{ /^[[:space:]]*default/ { /baseband_guard/! s/selinux/selinux,baseband_guard/ } }' security/Kconfig
           cd ..
+
+      - name: 修复零宽字符
+        run: |
+          cd kernel_workspace
+          if [[ "${{ github.event.inputs.zyc_patch }}" == ">6.1" ]]; then
+            cd common
+            wget https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/other_patch/unicode-bypass_fix_5.10-6.12.patch
+            patch -p1 < unicode-bypass_fix_5.10-6.12.patch
+            echo "添加补丁完成"
+            rm -rf unicode-bypass_fix_5.10-6.12.patch
+          elif [[ "${{ github.event.inputs.zyc_patch }}" == "<6.1" ]]; then
+            cd common
+            wget https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/other_patch/unicode-bypass_fix_5.10-6.12.patch
+            wget https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/other_patch/unicode_bypass_fix2.patch
+            patch -p1 < unicode-bypass_fix_5.10-6.12.patch
+            patch -p1 < unicode_bypass_fix2.patch
+            echo "添加补丁完成"
+            rm -rf unicode-bypass_fix_5.10-6.12.patch
+            rm -rf unicode_bypass_fix2.patch
+          else
+            echo "未添加补丁"
+          fi
 
       - name: 添加制作名称
         run: |
