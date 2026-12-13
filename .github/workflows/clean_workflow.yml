@@ -25,10 +25,6 @@ jobs:
       contents: read
 
     steps:
-      - name: 检出当前仓库
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
           
       - name: 安装GitHub CLI
         run: |
