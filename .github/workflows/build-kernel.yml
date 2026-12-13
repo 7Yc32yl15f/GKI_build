@@ -40,7 +40,10 @@ on:
         default: 'false'
         options:
           - '>6.1'
-          - '<6.1'
+          - 'A12-5.10'
+          - 'A13-5.10'
+          - 'A13-5.15'
+          - 'A14-5.15'
           - 'false'
       file_copy:
         description: '是否启用修补'
@@ -147,15 +150,45 @@ jobs:
             echo "添加补丁完成"
             rm -rf unicode-bypass_fix_5.10-6.12.patch
             cd ..
-          elif [[ "${{ github.event.inputs.zyc_patch }}" == "<6.1" ]]; then
+          elif [[ "${{ github.event.inputs.zyc_patch }}" == "A12-5.10" ]]; then
             cd common
-            wget https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/other_patch/unicode-bypass_fix_5.10-6.12.patch
-            wget https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/other_patch/unicode_bypass_fix2.patch
-            patch -p1 < unicode-bypass_fix_5.10-6.12.patch
-            patch -p1 < unicode_bypass_fix2.patch
+            wget https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/other_patch/A12-510/0001-unicode.patch
+            wget https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/other_patch/A12-510/0002-f2fs.patch
+            patch -p1 < 0001-unicode.patch
+            patch -p1 < 0002-f2fs.patch
             echo "添加补丁完成"
-            rm -rf unicode-bypass_fix_5.10-6.12.patch
-            rm -rf unicode_bypass_fix2.patch
+            rm -rf 0001-unicode.patch
+            rm -rf 0002-f2fs.patch
+            cd ..
+          elif [[ "${{ github.event.inputs.zyc_patch }}" == "A13-5.10" ]]; then
+            cd common
+            wget https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/other_patch/A13-510/0001-unicode.patch
+            wget https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/other_patch/A13-510/0002-f2fs.patch
+            patch -p1 < 0001-unicode.patch
+            patch -p1 < 0002-f2fs.patch
+            echo "添加补丁完成"
+            rm -rf 0001-unicode.patch
+            rm -rf 0002-f2fs.patch
+            cd ..
+          elif [[ "${{ github.event.inputs.zyc_patch }}" == "A13-5.15" ]]; then
+            cd common
+            wget https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/other_patch/A13-515/0001-unicode.patch
+            wget https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/other_patch/A13-515/0002-f2fs.patch
+            patch -p1 < 0001-unicode.patch
+            patch -p1 < 0002-f2fs.patch
+            echo "添加补丁完成"
+            rm -rf 0001-unicode.patch
+            rm -rf 0002-f2fs.patch
+            cd ..
+          elif [[ "${{ github.event.inputs.zyc_patch }}" == "A14-5.15" ]]; then
+            cd common
+            wget https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/other_patch/A14-515/0001-unicode.patch
+            wget https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/other_patch/A14-515/0002-f2fs.patch
+            patch -p1 < 0001-unicode.patch
+            patch -p1 < 0002-f2fs.patch
+            echo "添加补丁完成"
+            rm -rf 0001-unicode.patch
+            rm -rf 0002-f2fs.patch
             cd ..
           else
             echo "未添加补丁"
