@@ -100,7 +100,7 @@ jobs:
       - name: 安装依赖库
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential libssl-dev bc flex bison git zip unzip curl wget tar xz-utils cpio rsync lzop xz-utils zstd libncurses-dev libffi-dev libbz2-dev dnsutils net-tools lsb-release aria2 pigz llvm clang lld dwarves libelf-dev libssl-dev python3 python3-pip openjdk-17-jdk repo ccache jq parallel gcc-aarch64-linux-gnu
+          sudo apt-get install -y build-essential libssl-dev bc flex bison git zip unzip curl wget tar xz-utils cpio rsync lzop xz-utils zstd libncurses-dev libffi-dev libbz2-dev dnsutils net-tools lsb-release aria2 pigz llvm clang lld dwarves libelf-dev libssl-dev python3 python3-pip openjdk-17-jdk repo ccache jq parallel
 
       - name: 下载内核源码、工具链和构建脚本 (repo)
         run: |
@@ -296,7 +296,7 @@ jobs:
           sudo rm -rf /opt/hostedtoolcache/CodeQL &
           #make构建
           if [[ "${{ github.event.inputs.kernel_branch }}" == "common-android13-5.10" || "${{ github.event.inputs.kernel_branch }}" == "common-android13-5.15" ]]; then
-            LTO=thin make -j$(nproc --all) LLVM=1 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- CC=clang LD=ld.lld CC_FLAGS_LTO:=-flto=thin HOSTCC=clang HOSTLD=ld.lld O=out KCFLAGS+=-O2 KCFLAGS+=-Wno-error gki_defconfig all
+            make -j$(nproc --all) LLVM=1 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- CC=clang LD=ld.lld HOSTCC=clang HOSTLD=ld.lld O=out KCFLAGS+=-O2 KCFLAGS+=-Wno-error gki_defconfig all
           else
             make -j$(nproc --all) LLVM=1 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- CC=clang LD=ld.lld HOSTCC=clang HOSTLD=ld.lld O=out KCFLAGS+=-O2 KCFLAGS+=-Wno-error gki_defconfig all
           fi
