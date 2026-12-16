@@ -300,8 +300,9 @@ jobs:
              set -x
             ./scripts/config -e LTO_CLANG -d LTO_NONE -e LTO_CLANG_THIN -d LTO_CLANG_FULL -e THINLTO
             set +x
-            make LLVM=1 olddefconfig
-            grep -E "CONFIG_LTO" .config
+            make LLVM=1 oldgki_defconfig
+            grep -E "CONFIG_LTO" .config || true
+            grep -E "CONFIG_LTO" ./scripts/.config || true
             echo "操作完成"
             LTO=thin make -j$(nproc --all) LLVM=1 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- CC=clang LD=ld.lld HOSTCC=clang HOSTLD=ld.lld O=out KCFLAGS+=-O2 KCFLAGS+=-Wno-error gki_defconfig all
           else
