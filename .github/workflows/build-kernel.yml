@@ -76,7 +76,7 @@ on:
         type: string
         default: '100'
       compile_tool:
-        description: '选择编译器'
+        description: '是否使用gcc编译器'
         required: true
         type: boolean
         default: 'true'
