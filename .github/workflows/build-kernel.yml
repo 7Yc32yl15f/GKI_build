@@ -16,7 +16,7 @@ on:
         required: false
         default: 'https://android.googlesource.com/kernel/common'
       kernel_branch:
-        description: '内核源码仓库分支 (例如 common-android14-6.1 / common-android15-6.6)'
+        description: '内核源码仓库分支'
         required: true
         type: choice
         default: 'common-android14-6.1'
@@ -34,7 +34,7 @@ on:
         required: true
         default: 'gki_defconfig'
       ssg_enable:
-        description: '是否启用三星SSG IO调度器支持(提升IO读写性能; 在一加12上可能导致bug)'
+        description: '是否启用三星SSG IO调度器支持(提升IO读写性能)'
         required: true
         type: boolean
         default: 'true'
@@ -75,6 +75,12 @@ on:
         required: false
         type: string
         default: '100'
+      compile_tool:
+        description: '选择编译器'
+        required: true
+        type: boolean
+        default: 'true'
+
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -295,9 +301,11 @@ jobs:
           sudo rm -rf /opt/ghc &
           sudo rm -rf /opt/hostedtoolcache/CodeQL &
           #make构建
-          if [[ "${{ github.event.inputs.kernel_branch }}" == "common-android13-5.10" || "${{ github.event.inputs.kernel_branch }}" == "common-android13-5.15" ]]; then
+          if [[ "${{ github.event.inputs.compile_tool }}" == "true" ]]; then
+            echo "使用gcc编译器"
             make -j$(nproc --all) ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- O=out KCFLAGS+=-O2 KCFLAGS+=-Wno-error gki_defconfig all
           else
+            echo "启用llvm，使用clang编译器"
             make -j$(nproc --all) LLVM=1 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- CC=clang LD=ld.lld HOSTCC=clang HOSTLD=ld.lld O=out KCFLAGS+=-O2 KCFLAGS+=-Wno-error gki_defconfig all
           fi
 
