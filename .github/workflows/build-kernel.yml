@@ -147,7 +147,7 @@ jobs:
           echo "CONFIG_MQ_IOSCHED_SSG=y" >> ./common/arch/arm64/configs/gki_defconfig
           echo "CONFIG_MQ_IOSCHED_SSG_CGROUP=y" >> ./common/arch/arm64/configs/gki_defconfig
 
-      - name: 修复零宽字符
+      - name: 启动droidspaces支持
         run: |
           cd kernel_workspace
           if [[ "${{ github.event.inputs.droidspaces_enable }}" != "false" ]]; then
