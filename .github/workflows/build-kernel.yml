@@ -133,6 +133,9 @@ jobs:
           if [[ "${{ github.event.inputs.tmpfs_enable }}" == "true" && "${{ github.event.inputs.droidspaces_enable }}" == "false" ]]; then
             echo "CONFIG_TMPFS_XATTR=y" >> ./common/arch/arm64/configs/gki_defconfig
             echo "CONFIG_TMPFS_POSIX_ACL=y" >> ./common/arch/arm64/configs/gki_defconfig
+            echo "已添加TMPFS支持"
+          else
+            echo "TMPFS支持未开启"
           fi
           # 开启O2编译优化配置
           echo "CONFIG_CC_OPTIMIZE_FOR_PERFORMANCE=y" >> ./common/arch/arm64/configs/gki_defconfig
