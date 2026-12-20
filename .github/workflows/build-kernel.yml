@@ -165,7 +165,7 @@ jobs:
                 rm -rf 002.5.10_or_lower_use_android_abi_padding_for_posix_mqueue.patch
                 echo "添加droidspaces补丁完成"
                 ;;
-              common-android16-6.12 || common-android17-6.18)
+              common-android16-6.12)
                 echo "使用6.12高版本补丁"
                 wget https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/droidspaces_patch/001.GKI-6.12-or-above-fix_sysvipc_kabi.patch
                 patch -p1 < 001.GKI-6.12-or-above-fix_sysvipc_kabi.patch
