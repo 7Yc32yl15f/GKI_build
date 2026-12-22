@@ -62,6 +62,16 @@ on:
         required: true
         type: boolean
         default: 'true'
+      use_rekernel:
+        description: '是否启用Re-Kernel'
+        required: true
+        type: boolean
+        default: 'false'
+      use_nomount:
+        description: '是否启用nomount元模块'
+        required: true
+        type: boolean
+        default: 'false'
       kernel_suffix:
         description: '内核后缀(留空默认,开头别加连字符,勿加空格等影响指令运行的保留字符)'
         required: false
@@ -196,16 +206,11 @@ jobs:
             echo "添加NTSync补丁完成"
             # 添加droidspaces所需支持
             echo "CONFIG_SYSVIPC=y" >> ./arch/arm64/configs/gki_defconfig
-            echo "CONFIG_POSIX_MQUEUE=y" >> ./arch/arm64/configs/gki_defconfig
             echo "CONFIG_IPC_NS=y" >> ./arch/arm64/configs/gki_defconfig
-            echo "CONFIG_PID_NS=y" >> ./arch/arm64/configs/gki_defconfig
             echo "CONFIG_DEVTMPFS=y" >> ./arch/arm64/configs/gki_defconfig
             echo "CONFIG_NETFILTER_XT_MATCH_ADDRTYPE=y" >> ./arch/arm64/configs/gki_defconfig
             echo "CONFIG_USER_NS=y" >> ./arch/arm64/configs/gki_defconfig
             echo "CONFIG_MACVLAN=y" >> ./arch/arm64/configs/gki_defconfig
-            echo "CONFIG_IP_NF_TARGET_REJECT=y" >> ./arch/arm64/configs/gki_defconfig
-            echo "CONFIG_IP6_NF_TARGET_REJECT=y" >> ./arch/arm64/configs/gki_defconfig
-            echo "CONFIG_NETFILTER_XT_TARGET_LOG=y" >> ./arch/arm64/configs/gki_defconfig
             echo "CONFIG_NETFILTER_XT_MATCH_RECENT=y" >> ./arch/arm64/configs/gki_defconfig
             echo "CONFIG_TMPFS_POSIX_ACL=y" >> ./arch/arm64/configs/gki_defconfig
             echo "CONFIG_TMPFS_XATTR=y" >> ./arch/arm64/configs/gki_defconfig
@@ -374,6 +379,49 @@ jobs:
           sudo ls -l common/fs/proc
           sudo ls -l common/security/selinux/ss
           sudo rm -rf fileexchange
+
+      - name: 启用Re-Kernel支持
+        if: inputs.use_rekernel
+        run: |
+          cd kernel_workspace
+          git clone -b main https://github.com/Sakion-Team/Re-Kernel.git
+          sudo rm -rf common/drivers/rekernel
+          sudo mkdir -p common/drivers/rekernel
+          sudo cp -f rekernel/LKM-Source/* common/drivers/rekernel
+          sed -i 's/^obj-m := rekernel\.o$/obj-$(CONFIG_REKERNEL) += rekernel.o/' "common/drivers/rekernel/Makefile"
+          echo 'ccflags-$(CONFIG_REKERNEL_LEGACY_NETLINK) += -DLEGACY_NETLINK' >> "common/drivers/rekernel/Makefile"
+          sed -i '/^[[:space:]]*depends on MODULES[[:space:]]*$/d' common/drivers/rekernel/Kconfig
+          echo "CONFIG_REKERNEL=y" >> common/arch/arm64/configs/gki_defconfig
+          echo "CONFIG_REKERNEL_NETWORK=y" >> common/arch/arm64/configs/gki_defconfig
+          if [ `grep -c "CONFIG_REKERNEL" ./common/drivers/Makefile` -eq "0" ]; then
+            echo "obj-\$(CONFIG_REKERNEL)		+= rekernel/" common/drivers/Makefile
+            echo "Rekernel Makefile配置项已添加"
+          else
+            echo "Rekernel Makefile配置项已存在，无需添加"
+          if [ `grep -c "drivers/rekernel/Kconfig" ./common/drivers/Makefile` -eq "0" ]; then
+            sed -i '/^endmenu$/i source "drivers/rekernel/Kconfig"' common/drivers/Kconfig
+            echo "Rekernel Kconfig配置项已添加"
+          else
+            echo "Rekernel Kconfig配置项已存在，无需添加"
+          sed -i 's|#include <../android/binder_internal.h>|#include "../android/binder_internal.h"|g' common/drivers/rekernel/rekernel_binder.c
+          sed -i '/#include <linux\/kprobes.h>/a #include <linux/seq_file.h>' common/drivers/rekernel/rekernel_binder.c
+          sudo ls -l
+          sudo rm -rf rekernel
+          sudo ls -l
+
+      - name: 启用nomount支持
+        if: inputs.use_nomount
+        run: |
+          cd kernel_workspace
+          git clone -b dev https://github.com/maxsteeel/nomount.git
+          sudo mkdir -p common/fs/nomount
+          sudo cp -f nomount/kernel/src/* common/fs/nomount
+          echo "CONFIG_NOMOUNT=y" >> common/arch/arm64/configs/gki_defconfig
+          echo "obj-\$(CONFIG_NOMOUNT)		+= nomount/" >> "common/fs/Makefile"
+          sed -i '/^source "fs\/unicode\/Kconfig"/i source "fs\/nomount\/Kconfig"' "common/fs/Kconfig"
+          sudo ls -l
+          sudo rm -rf nomount
+          sudo ls -l
 
       - name: 编译内核
         run: |
