@@ -406,7 +406,7 @@ jobs:
           sed -i 's|#include <../android/binder_internal.h>|#include "../android/binder_internal.h"|g' common/drivers/rekernel/rekernel_binder.c
           sed -i '/#include <linux\/kprobes.h>/a #include <linux/seq_file.h>' common/drivers/rekernel/rekernel_binder.c
           sudo ls -l
-          sudo rm -rf rekernel
+          sudo rm -rf Re-Kernel
           sudo ls -l
 
       - name: 启用nomount支持
