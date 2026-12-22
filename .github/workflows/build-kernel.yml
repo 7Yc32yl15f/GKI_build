@@ -394,7 +394,7 @@ jobs:
           echo "CONFIG_REKERNEL=y" >> common/arch/arm64/configs/gki_defconfig
           echo "CONFIG_REKERNEL_NETWORK=y" >> common/arch/arm64/configs/gki_defconfig
           if [ `grep -c "CONFIG_REKERNEL" ./common/drivers/Makefile` -eq "0" ]; then
-            echo "obj-\$(CONFIG_REKERNEL)		+= rekernel/" common/drivers/Makefile
+            echo "obj-\$(CONFIG_REKERNEL)		+= rekernel/" >> common/drivers/Makefile
             echo "Rekernel Makefile配置项已添加"
           else
             echo "Rekernel Makefile配置项已存在，无需添加"
