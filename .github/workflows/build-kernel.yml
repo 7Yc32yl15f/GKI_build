@@ -205,34 +205,39 @@ jobs:
             echo "CONFIG_NTSYNC=y" >> ./arch/arm64/configs/gki_defconfig
             echo "添加NTSync补丁完成"
             # 添加droidspaces所需支持
-            echo "CONFIG_SYSVIPC=y" >> ./arch/arm64/configs/gki_defconfig
-            echo "CONFIG_IPC_NS=y" >> ./arch/arm64/configs/gki_defconfig
-            echo "CONFIG_DEVTMPFS=y" >> ./arch/arm64/configs/gki_defconfig
-            echo "CONFIG_NETFILTER_XT_MATCH_ADDRTYPE=y" >> ./arch/arm64/configs/gki_defconfig
-            echo "CONFIG_USER_NS=y" >> ./arch/arm64/configs/gki_defconfig
-            echo "CONFIG_MACVLAN=y" >> ./arch/arm64/configs/gki_defconfig
-            echo "CONFIG_NETFILTER_XT_MATCH_RECENT=y" >> ./arch/arm64/configs/gki_defconfig
-            echo "CONFIG_TMPFS_POSIX_ACL=y" >> ./arch/arm64/configs/gki_defconfig
-            echo "CONFIG_TMPFS_XATTR=y" >> ./arch/arm64/configs/gki_defconfig
-            import_config() {
-              local cfg
-              for cfg in 1 2 3 4 5
-              do
-                if [ `grep -c "# $cfg is not set" ./arch/arm64/configs/gki_defconfig` -ne "0" ]; then
-                  sed -i s/"# $cfg is not set"/"$cfg=y"/g ./arch/arm64/configs/gki_defconfig
-                  echo "`cat ./arch/arm64/configs/gki_defconfig | grep $cfg` 已变更并启用"
-                  continue
-                fi
-                if [ `grep -c "$cfg=y" ./arch/arm64/configs/gki_defconfig` -ne "0" ]; then
-                  echo "`cat ./arch/arm64/configs/gki_defconfig | grep $cfg` 已启用"
-                else
-                  echo "$cfg 不存在，正在添加"
-                  echo "$cfg=y" >> ./arch/arm64/configs/gki_defconfig
-                  echo "`cat ./arch/arm64/configs/gki_defconfig | grep $cfg` 已添加并启用"
-                fi
-              done
-            }
-            import_config "CONFIG_POSIX_MQUEUE" "CONFIG_PID_NS" "CONFIG_IP_NF_TARGET_REJECT" "CONFIG_IP6_NF_TARGET_REJECT" "CONFIG_NETFILTER_XT_TARGET_LOG"
+            droidspacesconfig[0]=CONFIG_SYSVIPC
+            droidspacesconfig[1]=CONFIG_IPC_NS
+            droidspacesconfig[2]=CONFIG_PID_NS
+            droidspacesconfig[3]=CONFIG_POSIX_MQUEUE
+            droidspacesconfig[4]=CONFIG_DEVTMPFS
+            droidspacesconfig[5]=CONFIG_NETFILTER_XT_MATCH_ADDRTYPE
+            droidspacesconfig[6]=CONFIG_USER_NS
+            droidspacesconfig[7]=CONFIG_MACVLAN
+            droidspacesconfig[8]=CONFIG_IP_NF_TARGET_REJECT
+            droidspacesconfig[9]=CONFIG_IP6_NF_TARGET_REJECT
+            droidspacesconfig[10]=CONFIG_NETFILTER_XT_TARGET_LOG
+            droidspacesconfig[11]=CONFIG_NETFILTER_XT_MATCH_RECENT
+            droidspacesconfig[12]=CONFIG_TMPFS_POSIX_ACL
+            droidspacesconfig[13]=CONFIG_TMPFS_XATTR
+            configcount=0
+            while [ $configcount -le 13 ]
+            do
+              if [ `grep -c ${droidspacesconfig[$configcount]} ./arch/arm64/configs/gki_defconfig` -eq 0 ]; then
+                echo "${droidspacesconfig[$configcount]}=y" >> ./arch/arm64/configs/gki_defconfig
+                echo "已添加${droidspacesconfig[$configcount]}=y"
+                let configcount++
+                continue
+              fi
+              if [ `grep -c "# ${droidspacesconfig[$configcount]} is not set" ./arch/arm64/configs/gki_defconfig` -ne 0 ]; then
+                echo "${droidspacesconfig[$configcount]}=y" >> ./arch/arm64/configs/gki_defconfig
+                sed -i s/"# ${droidspacesconfig[$configcount]} is not set"/"${droidspacesconfig[$configcount]}=y"
+                echo "${droidspacesconfig[$configcount]}已开启"
+                let configcount++
+                continue
+              fi
+              echo "${droidspacesconfig[$configcount]}已存在"
+              let configcount++
+            done
             # common-android16-6.12的 rust_binder.ko 在启用 IPC_NS 后会引用
             # 补齐init_ipc_ns 与 put_ipc_ns的导出，避免modpost因undefined symbol失败。
             if [[ "${{ github.event.inputs.kernel_branch }}" == "common-android16-6.12" ]]; then
@@ -387,18 +392,18 @@ jobs:
           git clone -b main https://github.com/Sakion-Team/Re-Kernel.git
           sudo rm -rf common/drivers/rekernel
           sudo mkdir -p common/drivers/rekernel
-          sudo cp -f rekernel/LKM-Source/* common/drivers/rekernel
+          sudo cp -f Re-Kernel/LKM-Source/* common/drivers/rekernel
           sed -i 's/^obj-m := rekernel\.o$/obj-$(CONFIG_REKERNEL) += rekernel.o/' "common/drivers/rekernel/Makefile"
           echo 'ccflags-$(CONFIG_REKERNEL_LEGACY_NETLINK) += -DLEGACY_NETLINK' >> "common/drivers/rekernel/Makefile"
           sed -i '/^[[:space:]]*depends on MODULES[[:space:]]*$/d' common/drivers/rekernel/Kconfig
           echo "CONFIG_REKERNEL=y" >> common/arch/arm64/configs/gki_defconfig
           echo "CONFIG_REKERNEL_NETWORK=y" >> common/arch/arm64/configs/gki_defconfig
-          if [ `grep -c "CONFIG_REKERNEL" ./common/drivers/Makefile` -eq "0" ]; then
+          if [ `grep -c "CONFIG_REKERNEL" ./common/drivers/Makefile` -eq 0 ]; then
             echo "obj-\$(CONFIG_REKERNEL)		+= rekernel/" >> common/drivers/Makefile
             echo "Rekernel Makefile配置项已添加"
           else
             echo "Rekernel Makefile配置项已存在，无需添加"
-          if [ `grep -c "drivers/rekernel/Kconfig" ./common/drivers/Makefile` -eq "0" ]; then
+          if [ `grep -c "drivers/rekernel/Kconfig" ./common/drivers/Makefile` -eq 0 ]; then
             sed -i '/^endmenu$/i source "drivers/rekernel/Kconfig"' common/drivers/Kconfig
             echo "Rekernel Kconfig配置项已添加"
           else
