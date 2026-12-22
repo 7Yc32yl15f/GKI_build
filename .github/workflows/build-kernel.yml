@@ -184,6 +184,8 @@ jobs:
                 ;;
             esac
             # 应用NTSync补丁
+            rm -rf ./drivers/misc/ntsync.c
+            rm -rf ./include/uapi/linux/ntsync.h
             wget https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/droidspaces_patch/ntsync_base.patch
             wget https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/droidspaces_patch/ntsync_compat_${{ github.event.inputs.kernel_branch }}.patch
             patch -p1 < ntsync_base.patch
