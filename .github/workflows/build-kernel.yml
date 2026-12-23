@@ -392,9 +392,11 @@ jobs:
           sudo rm -rf common/drivers/rekernel
           sudo mkdir -p common/drivers/rekernel
           sudo cp -f Re-Kernel/LKM-Source/* common/drivers/rekernel
-          sudo rm -rf common/drivers/rekernel/README.md
+          sudo chown -R runner:runner Re-Kernel
+          sudo chown -R runner:runner common/drivers/rekernel
           sudo ls -l common/drivers/rekernel
-          sudo ls -l common/drivers
+          sudo ls -l common/drivers/android
+          sudo rm -rf common/drivers/rekernel/README.md
           sudo sed -i 's/^obj-m := rekernel\.o$/obj-$(CONFIG_REKERNEL) += rekernel.o/' "common/drivers/rekernel/Makefile"
           sudo echo "ccflags-\$(CONFIG_REKERNEL_LEGACY_NETLINK) += -DLEGACY_NETLINK" >> "common/drivers/rekernel/Makefile"
           sudo sed -i '/^[[:space:]]*depends on MODULES[[:space:]]*$/d' common/drivers/rekernel/Kconfig
@@ -423,6 +425,10 @@ jobs:
           git clone -b dev https://github.com/maxsteeel/nomount.git
           sudo mkdir -p common/fs/nomount
           sudo cp -f nomount/kernel/src/* common/fs/nomount
+          sudo chown -R runner:runner nomount
+          sudo chown -R runner:runner common/fs/nomount
+          sudo ls -l common/fs/nomount
+          sudo ls -l common/fs
           sudo echo "CONFIG_NOMOUNT=y" >> common/arch/arm64/configs/gki_defconfig
           sudo echo "obj-\$(CONFIG_NOMOUNT)		+= nomount/" >> "common/fs/Makefile"
           sudo sed -i '/^source "fs\/unicode\/Kconfig"/i source "fs\/nomount\/Kconfig"' "common/fs/Kconfig"
