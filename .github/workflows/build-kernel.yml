@@ -394,8 +394,6 @@ jobs:
           sudo cp -f Re-Kernel/LKM-Source/* common/drivers/rekernel
           sudo chown -R runner:runner Re-Kernel
           sudo chown -R runner:runner common/drivers/rekernel
-          sudo ls -l common/drivers/rekernel
-          sudo ls -l common/drivers/android
           sudo rm -rf common/drivers/rekernel/README.md
           sudo sed -i 's/^obj-m := rekernel\.o$/obj-$(CONFIG_REKERNEL) += rekernel.o/' "common/drivers/rekernel/Makefile"
           sudo echo "ccflags-\$(CONFIG_REKERNEL_LEGACY_NETLINK) += -DLEGACY_NETLINK" >> "common/drivers/rekernel/Makefile"
@@ -407,11 +405,13 @@ jobs:
             echo "Rekernel Makefile配置项已添加"
           else
             echo "Rekernel Makefile配置项已存在，无需添加"
+          fi
           if [ `grep -c "drivers/rekernel/Kconfig" ./common/drivers/Makefile` -eq 0 ]; then
             sudo sed -i '/^endmenu$/i source "drivers/rekernel/Kconfig"' common/drivers/Kconfig
             echo "Rekernel Kconfig配置项已添加"
           else
             echo "Rekernel Kconfig配置项已存在，无需添加"
+          fi
           sudo sed -i 's|#include <../android/binder_internal.h>|#include "../android/binder_internal.h"|g' common/drivers/rekernel/rekernel_binder.c
           sudo sed -i '/#include <linux\/kprobes.h>/a #include <linux/seq_file.h>' common/drivers/rekernel/rekernel_binder.c
           sudo ls -l
