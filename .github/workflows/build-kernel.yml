@@ -225,18 +225,18 @@ jobs:
               if [ `grep -c ${droidspacesconfig[$configcount]} ./arch/arm64/configs/gki_defconfig` -eq 0 ]; then
                 echo "${droidspacesconfig[$configcount]}=y" >> ./arch/arm64/configs/gki_defconfig
                 echo "已添加${droidspacesconfig[$configcount]}=y"
-                let configcount++
+                configcount=$((configcount+1))
                 continue
               fi
               if [ `grep -c "# ${droidspacesconfig[$configcount]} is not set" ./arch/arm64/configs/gki_defconfig` -ne 0 ]; then
                 echo "${droidspacesconfig[$configcount]}=y" >> ./arch/arm64/configs/gki_defconfig
                 sed -i s/"# ${droidspacesconfig[$configcount]} is not set"/"${droidspacesconfig[$configcount]}=y"
                 echo "${droidspacesconfig[$configcount]}已开启"
-                let configcount++
+                configcount=$((configcount+1))
                 continue
               fi
               echo "${droidspacesconfig[$configcount]}已存在"
-              let configcount++
+              configcount=$((configcount+1))
             done
             # common-android16-6.12的 rust_binder.ko 在启用 IPC_NS 后会引用
             # 补齐init_ipc_ns 与 put_ipc_ns的导出，避免modpost因undefined symbol失败。
