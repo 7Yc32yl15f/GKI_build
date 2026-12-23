@@ -393,7 +393,7 @@ jobs:
           sudo mkdir -p common/drivers/rekernel
           sudo cp -f Re-Kernel/LKM-Source/* common/drivers/rekernel
           sudo sed -i 's/^obj-m := rekernel\.o$/obj-$(CONFIG_REKERNEL) += rekernel.o/' "common/drivers/rekernel/Makefile"
-          sudo echo "ccflags-$(CONFIG_REKERNEL_LEGACY_NETLINK) += -DLEGACY_NETLINK" >> "common/drivers/rekernel/Makefile"
+          sudo echo "ccflags-\$(CONFIG_REKERNEL_LEGACY_NETLINK) += -DLEGACY_NETLINK" >> "common/drivers/rekernel/Makefile"
           sudo sed -i '/^[[:space:]]*depends on MODULES[[:space:]]*$/d' common/drivers/rekernel/Kconfig
           sudo echo "CONFIG_REKERNEL=y" >> common/arch/arm64/configs/gki_defconfig
           sudo echo "CONFIG_REKERNEL_NETWORK=y" >> common/arch/arm64/configs/gki_defconfig
