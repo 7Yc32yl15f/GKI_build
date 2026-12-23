@@ -261,7 +261,7 @@ jobs:
               sudo echo "CONFIG_NETFILTER_XT_SET=y" >> ./arch/arm64/configs/gki_defconfig
               wget https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/droidspaces_patch/ipv6config.patch
               sudo patch -p1 < ipv6config.patch
-              rm -rf ipv6config.patch
+              sudo rm -rf ipv6config.patch
             fi
             cd ..
           fi
