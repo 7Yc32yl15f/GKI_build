@@ -391,8 +391,8 @@ jobs:
           git clone -b main https://github.com/Sakion-Team/Re-Kernel.git
           sudo rm -rf common/drivers/rekernel
           sudo mkdir -p common/drivers/rekernel
-          sudo ls -l common/drivers/rekernel
           sudo cp -f Re-Kernel/LKM-Source/* common/drivers/rekernel
+          sudo ls -l common/drivers/rekernel
           sudo sed -i 's/^obj-m := rekernel\.o$/obj-$(CONFIG_REKERNEL) += rekernel.o/' "common/drivers/rekernel/Makefile"
           sudo echo "ccflags-\$(CONFIG_REKERNEL_LEGACY_NETLINK) += -DLEGACY_NETLINK" >> "common/drivers/rekernel/Makefile"
           sudo sed -i '/^[[:space:]]*depends on MODULES[[:space:]]*$/d' common/drivers/rekernel/Kconfig
