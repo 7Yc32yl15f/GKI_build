@@ -336,9 +336,9 @@ jobs:
                 echo "使用高版本修复方案"
                 cd common
                 wget https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/other_patch/unicode-bypass_fix_5.10-6.12.patch
-                patch -p1 < unicode-bypass_fix_5.10-6.12.patch
+                sudo patch -p1 < unicode-bypass_fix_5.10-6.12.patch
                 echo "添加补丁完成"
-                rm -rf unicode-bypass_fix_5.10-6.12.patch
+                sudo rm -rf unicode-bypass_fix_5.10-6.12.patch
                 cd ..
                 ;;
             esac
