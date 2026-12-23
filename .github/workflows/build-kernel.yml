@@ -230,7 +230,7 @@ jobs:
               fi
               if [ `grep -c "# ${droidspacesconfig[$configcount]} is not set" ./arch/arm64/configs/gki_defconfig` -ne 0 ]; then
                 echo "${droidspacesconfig[$configcount]}=y" >> ./arch/arm64/configs/gki_defconfig
-                sed -i s/"# ${droidspacesconfig[$configcount]} is not set"/"${droidspacesconfig[$configcount]}=y"
+                sed -i s/"# ${droidspacesconfig[$configcount]} is not set"/"${droidspacesconfig[$configcount]}=y"/g
                 echo "${droidspacesconfig[$configcount]}已开启"
                 configcount=$((configcount+1))
                 continue
