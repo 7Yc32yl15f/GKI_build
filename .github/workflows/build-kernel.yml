@@ -133,32 +133,32 @@ jobs:
           echo "正在去除 ABI 保护 & 去除 dirty 后缀..."
           rm common/android/abi_gki_protected_exports_* || true
           for f in common/scripts/setlocalversion; do
-            sed -i 's/ -dirty//g' "$f"
-            sed -i '$i res=$(echo "$res" | sed '\''s/-dirty//g'\'')' "$f"
+            sudo sed -i 's/ -dirty//g' "$f"
+            sudo sed -i '$i res=$(echo "$res" | sed '\''s/-dirty//g'\'')' "$f"
           done
 
       - name: 添加TMPFS支持
         run: |
           cd kernel_workspace
           if [[ "${{ github.event.inputs.tmpfs_enable }}" == "true" && "${{ github.event.inputs.droidspaces_enable }}" == "false" ]]; then
-            echo "CONFIG_TMPFS_XATTR=y" >> ./common/arch/arm64/configs/gki_defconfig
-            echo "CONFIG_TMPFS_POSIX_ACL=y" >> ./common/arch/arm64/configs/gki_defconfig
+            sudo echo "CONFIG_TMPFS_XATTR=y" >> ./common/arch/arm64/configs/gki_defconfig
+            sudo echo "CONFIG_TMPFS_POSIX_ACL=y" >> ./common/arch/arm64/configs/gki_defconfig
             echo "已添加TMPFS支持"
           else
             echo "未配置"
           fi
           # 开启O2编译优化配置
-          echo "CONFIG_CC_OPTIMIZE_FOR_PERFORMANCE=y" >> ./common/arch/arm64/configs/gki_defconfig
+          sudo echo "CONFIG_CC_OPTIMIZE_FOR_PERFORMANCE=y" >> ./common/arch/arm64/configs/gki_defconfig
           #禁用 defconfig 检查
-          sed -i 's/check_defconfig//' ./common/build.config.gki
+          sudo sed -i 's/check_defconfig//' ./common/build.config.gki
 
       - name: 启用三星SSG IO调度器
         if: inputs.ssg_enable
         run: |
           echo "正在启用三星SSG IO调度器(一加12等极少数机型开启后可能不开机,若出现bug请关闭此项)…"
           cd kernel_workspace
-          echo "CONFIG_MQ_IOSCHED_SSG=y" >> ./common/arch/arm64/configs/gki_defconfig
-          echo "CONFIG_MQ_IOSCHED_SSG_CGROUP=y" >> ./common/arch/arm64/configs/gki_defconfig
+          sudo echo "CONFIG_MQ_IOSCHED_SSG=y" >> ./common/arch/arm64/configs/gki_defconfig
+          sudo echo "CONFIG_MQ_IOSCHED_SSG_CGROUP=y" >> ./common/arch/arm64/configs/gki_defconfig
 
       - name: 启动droidspaces支持
         run: |
@@ -172,37 +172,37 @@ jobs:
                 echo "使用12-5.10版本补丁"
                 wget https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/droidspaces_patch/001.GKI-below-6.12-fix_sysvipc_kabi_6_7_8.patch
                 wget https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/droidspaces_patch/002.5.10_or_lower_use_android_abi_padding_for_posix_mqueue.patch
-                patch -p1 < 001.GKI-below-6.12-fix_sysvipc_kabi_6_7_8.patch
-                patch -p1 < 002.5.10_or_lower_use_android_abi_padding_for_posix_mqueue.patch
-                rm -rf 001.GKI-below-6.12-fix_sysvipc_kabi_6_7_8.patch
-                rm -rf 002.5.10_or_lower_use_android_abi_padding_for_posix_mqueue.patch
+                sudo patch -p1 < 001.GKI-below-6.12-fix_sysvipc_kabi_6_7_8.patch
+                sudo patch -p1 < 002.5.10_or_lower_use_android_abi_padding_for_posix_mqueue.patch
+                sudo rm -rf 001.GKI-below-6.12-fix_sysvipc_kabi_6_7_8.patch
+                sudo rm -rf 002.5.10_or_lower_use_android_abi_padding_for_posix_mqueue.patch
                 echo "添加droidspaces补丁完成"
                 ;;
               common-android16-6.12)
                 echo "使用6.12高版本补丁"
                 wget https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/droidspaces_patch/001.GKI-6.12-or-above-fix_sysvipc_kabi.patch
-                patch -p1 < 001.GKI-6.12-or-above-fix_sysvipc_kabi.patch
-                rm -rf 001.GKI-6.12-or-above-fix_sysvipc_kabi.patch
+                sudo patch -p1 < 001.GKI-6.12-or-above-fix_sysvipc_kabi.patch
+                sudo rm -rf 001.GKI-6.12-or-above-fix_sysvipc_kabi.patch
                 echo "添加droidspaces补丁完成"
                 ;;
               *)
                 echo "使用5.10-6.12中间版本补丁"
                 wget https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/droidspaces_patch/001.GKI-below-6.12-fix_sysvipc_kabi_6_7_8.patch
-                patch -p1 < 001.GKI-below-6.12-fix_sysvipc_kabi_6_7_8.patch
-                rm -rf 001.GKI-below-6.12-fix_sysvipc_kabi_6_7_8.patch
+                sudo patch -p1 < 001.GKI-below-6.12-fix_sysvipc_kabi_6_7_8.patch
+                sudo rm -rf 001.GKI-below-6.12-fix_sysvipc_kabi_6_7_8.patch
                 echo "添加droidspaces补丁完成"
                 ;;
             esac
             # 应用NTSync补丁
-            rm -rf ./drivers/misc/ntsync.c
-            rm -rf ./include/uapi/linux/ntsync.h
+            sudo rm -rf ./drivers/misc/ntsync.c
+            sudo rm -rf ./include/uapi/linux/ntsync.h
             wget https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/droidspaces_patch/ntsync_base.patch
             wget https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/droidspaces_patch/ntsync_compat_${{ github.event.inputs.kernel_branch }}.patch
-            patch -p1 < ntsync_base.patch
-            patch -p1 < ntsync_compat_${{ github.event.inputs.kernel_branch }}.patch
-            rm -rf ntsync_base.patch
-            rm -rf ntsync_compat_${{ github.event.inputs.kernel_branch }}.patch
-            echo "CONFIG_NTSYNC=y" >> ./arch/arm64/configs/gki_defconfig
+            sudo patch -p1 < ntsync_base.patch
+            sudo patch -p1 < ntsync_compat_${{ github.event.inputs.kernel_branch }}.patch
+            sudo rm -rf ntsync_base.patch
+            sudo rm -rf ntsync_compat_${{ github.event.inputs.kernel_branch }}.patch
+            sudo echo "CONFIG_NTSYNC=y" >> ./arch/arm64/configs/gki_defconfig
             echo "添加NTSync补丁完成"
             # 添加droidspaces所需支持
             droidspacesconfig[0]=CONFIG_SYSVIPC
@@ -223,14 +223,13 @@ jobs:
             while [ $configcount -le 13 ]
             do
               if [ `grep -c ${droidspacesconfig[$configcount]} ./arch/arm64/configs/gki_defconfig` -eq 0 ]; then
-                echo "${droidspacesconfig[$configcount]}=y" >> ./arch/arm64/configs/gki_defconfig
+                sudo echo "${droidspacesconfig[$configcount]}=y" >> ./arch/arm64/configs/gki_defconfig
                 echo "已添加${droidspacesconfig[$configcount]}=y"
                 configcount=$((configcount+1))
                 continue
               fi
               if [ `grep -c "# ${droidspacesconfig[$configcount]} is not set" ./arch/arm64/configs/gki_defconfig` -ne 0 ]; then
-                echo "${droidspacesconfig[$configcount]}=y" >> ./arch/arm64/configs/gki_defconfig
-                sed -i s/"# ${droidspacesconfig[$configcount]} is not set"/"${droidspacesconfig[$configcount]}=y"/g ./arch/arm64/configs/gki_defconfig
+                sudo sed -i s/"# ${droidspacesconfig[$configcount]} is not set"/"${droidspacesconfig[$configcount]}=y"/g ./arch/arm64/configs/gki_defconfig
                 echo "${droidspacesconfig[$configcount]}已开启"
                 configcount=$((configcount+1))
                 continue
@@ -242,26 +241,26 @@ jobs:
             # 补齐init_ipc_ns 与 put_ipc_ns的导出，避免modpost因undefined symbol失败。
             if [[ "${{ github.event.inputs.kernel_branch }}" == "common-android16-6.12" ]]; then
               if [ -f "./ipc/msgutil.c" ] && ! grep -qF 'EXPORT_SYMBOL(init_ipc_ns);' "./ipc/msgutil.c"; then
-                sed -i '/^struct msg_msgseg {/i EXPORT_SYMBOL(init_ipc_ns);' "./ipc/msgutil.c"
+                sudo sed -i '/^struct msg_msgseg {/i EXPORT_SYMBOL(init_ipc_ns);' "./ipc/msgutil.c"
                 echo "已为 init_ipc_ns 补充符号导出"
               fi
 
               if [ -f "./ipc/namespace.c" ] && ! grep -qF 'EXPORT_SYMBOL(put_ipc_ns);' "./ipc/namespace.c"; then
-                sed -i '/^static struct ns_common \*ipcns_get(/i EXPORT_SYMBOL(put_ipc_ns);' "./ipc/namespace.c"
+                sudo sed -i '/^static struct ns_common \*ipcns_get(/i EXPORT_SYMBOL(put_ipc_ns);' "./ipc/namespace.c"
                 echo "已为 put_ipc_ns 补充符号导出"
               fi
             else
               echo "无需导出符号"
             fi
             if [[ "${{ github.event.inputs.droidspaces_enable }}" == "extend" ]]; then
-              echo "CONFIG_IP6_NF_NAT=y" >> ./arch/arm64/configs/gki_defconfig
-              echo "CONFIG_IP6_NF_TARGET_MASQUERADE=y" >> ./arch/arm64/configs/gki_defconfig
-              echo "CONFIG_IP_SET=y" >> ./arch/arm64/configs/gki_defconfig
-              echo "CONFIG_IP_SET_HASH_IP=y" >> ./arch/arm64/configs/gki_defconfig
-              echo "CONFIG_IP_SET_HASH_NET=y" >> ./arch/arm64/configs/gki_defconfig
-              echo "CONFIG_NETFILTER_XT_SET=y" >> ./arch/arm64/configs/gki_defconfig
+              sudo echo "CONFIG_IP6_NF_NAT=y" >> ./arch/arm64/configs/gki_defconfig
+              sudo echo "CONFIG_IP6_NF_TARGET_MASQUERADE=y" >> ./arch/arm64/configs/gki_defconfig
+              sudo echo "CONFIG_IP_SET=y" >> ./arch/arm64/configs/gki_defconfig
+              sudo echo "CONFIG_IP_SET_HASH_IP=y" >> ./arch/arm64/configs/gki_defconfig
+              sudo echo "CONFIG_IP_SET_HASH_NET=y" >> ./arch/arm64/configs/gki_defconfig
+              sudo echo "CONFIG_NETFILTER_XT_SET=y" >> ./arch/arm64/configs/gki_defconfig
               wget https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/droidspaces_patch/ipv6config.patch
-              patch -p1 < ipv6config.patch
+              sudo patch -p1 < ipv6config.patch
               rm -rf ipv6config.patch
             fi
             cd ..
@@ -272,10 +271,10 @@ jobs:
         run: |
           echo "正在启用内核级基带保护支持…"
           cd kernel_workspace
-          echo "CONFIG_BBG=y" >> ./common/arch/arm64/configs/gki_defconfig
+          sudo echo "CONFIG_BBG=y" >> ./common/arch/arm64/configs/gki_defconfig
           cd common
           curl -sSL https://github.com/7Yc32yl15f/Baseband-guard/raw/main/setup.sh | bash
-          sed -i '/^config LSM$/,/^help$/{ /^[[:space:]]*default/ { /baseband_guard/! s/selinux/selinux,baseband_guard/ } }' security/Kconfig
+          sudo sed -i '/^config LSM$/,/^help$/{ /^[[:space:]]*default/ { /baseband_guard/! s/selinux/selinux,baseband_guard/ } }' security/Kconfig
           cd ..
 
       - name: 修复零宽字符
@@ -289,11 +288,11 @@ jobs:
                 cd common
                 wget https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/other_patch/A12-510/0001-unicode.patch
                 wget https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/other_patch/A12-510/0002-f2fs.patch
-                patch -p1 < 0001-unicode.patch
-                patch -p1 < 0002-f2fs.patch
+                sudo patch -p1 < 0001-unicode.patch
+                sudo patch -p1 < 0002-f2fs.patch
                 echo "添加补丁完成"
-                rm -rf 0001-unicode.patch
-                rm -rf 0002-f2fs.patch
+                sudo rm -rf 0001-unicode.patch
+                sudo rm -rf 0002-f2fs.patch
                 cd ..
                 ;;
               common-android13-5.10)
@@ -301,11 +300,11 @@ jobs:
                 cd common
                 wget https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/other_patch/A13-510/0001-unicode.patch
                 wget https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/other_patch/A13-510/0002-f2fs.patch
-                patch -p1 < 0001-unicode.patch
-                patch -p1 < 0002-f2fs.patch
+                sudo patch -p1 < 0001-unicode.patch
+                sudo patch -p1 < 0002-f2fs.patch
                 echo "添加补丁完成"
-                rm -rf 0001-unicode.patch
-                rm -rf 0002-f2fs.patch
+                sudo rm -rf 0001-unicode.patch
+                sudo rm -rf 0002-f2fs.patch
                 cd ..
                 cd common
                 ;;
@@ -314,8 +313,8 @@ jobs:
                 cd common
                 wget https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/other_patch/A13-515/0001-unicode.patch
                 wget https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/other_patch/A13-515/0002-f2fs.patch
-                patch -p1 < 0001-unicode.patch
-                patch -p1 < 0002-f2fs.patch
+                sudo patch -p1 < 0001-unicode.patch
+                sudo patch -p1 < 0002-f2fs.patch
                 echo "添加补丁完成"
                 rm -rf 0001-unicode.patch
                 rm -rf 0002-f2fs.patch
@@ -326,11 +325,11 @@ jobs:
                 cd common
                 wget https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/other_patch/A14-515/0001-unicode.patch
                 wget https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/other_patch/A14-515/0002-f2fs.patch
-                patch -p1 < 0001-unicode.patch
-                patch -p1 < 0002-f2fs.patch
+                sudo patch -p1 < 0001-unicode.patch
+                sudo patch -p1 < 0002-f2fs.patch
                 echo "添加补丁完成"
-                rm -rf 0001-unicode.patch
-                rm -rf 0002-f2fs.patch
+                sudo rm -rf 0001-unicode.patch
+                sudo rm -rf 0002-f2fs.patch
                 cd ..
                 ;;
               *)
@@ -393,23 +392,23 @@ jobs:
           sudo rm -rf common/drivers/rekernel
           sudo mkdir -p common/drivers/rekernel
           sudo cp -f Re-Kernel/LKM-Source/* common/drivers/rekernel
-          sed -i 's/^obj-m := rekernel\.o$/obj-$(CONFIG_REKERNEL) += rekernel.o/' "common/drivers/rekernel/Makefile"
-          echo 'ccflags-$(CONFIG_REKERNEL_LEGACY_NETLINK) += -DLEGACY_NETLINK' >> "common/drivers/rekernel/Makefile"
-          sed -i '/^[[:space:]]*depends on MODULES[[:space:]]*$/d' common/drivers/rekernel/Kconfig
-          echo "CONFIG_REKERNEL=y" >> common/arch/arm64/configs/gki_defconfig
-          echo "CONFIG_REKERNEL_NETWORK=y" >> common/arch/arm64/configs/gki_defconfig
+          sudo sed -i 's/^obj-m := rekernel\.o$/obj-$(CONFIG_REKERNEL) += rekernel.o/' "common/drivers/rekernel/Makefile"
+          sudo echo 'ccflags-$(CONFIG_REKERNEL_LEGACY_NETLINK) += -DLEGACY_NETLINK' >> "common/drivers/rekernel/Makefile"
+          sudo sed -i '/^[[:space:]]*depends on MODULES[[:space:]]*$/d' common/drivers/rekernel/Kconfig
+          sudo echo "CONFIG_REKERNEL=y" >> common/arch/arm64/configs/gki_defconfig
+          sudo echo "CONFIG_REKERNEL_NETWORK=y" >> common/arch/arm64/configs/gki_defconfig
           if [ `grep -c "CONFIG_REKERNEL" ./common/drivers/Makefile` -eq 0 ]; then
-            echo "obj-\$(CONFIG_REKERNEL)		+= rekernel/" >> common/drivers/Makefile
+            sudo echo "obj-\$(CONFIG_REKERNEL)		+= rekernel/" >> common/drivers/Makefile
             echo "Rekernel Makefile配置项已添加"
           else
             echo "Rekernel Makefile配置项已存在，无需添加"
           if [ `grep -c "drivers/rekernel/Kconfig" ./common/drivers/Makefile` -eq 0 ]; then
-            sed -i '/^endmenu$/i source "drivers/rekernel/Kconfig"' common/drivers/Kconfig
+            sudo sed -i '/^endmenu$/i source "drivers/rekernel/Kconfig"' common/drivers/Kconfig
             echo "Rekernel Kconfig配置项已添加"
           else
             echo "Rekernel Kconfig配置项已存在，无需添加"
-          sed -i 's|#include <../android/binder_internal.h>|#include "../android/binder_internal.h"|g' common/drivers/rekernel/rekernel_binder.c
-          sed -i '/#include <linux\/kprobes.h>/a #include <linux/seq_file.h>' common/drivers/rekernel/rekernel_binder.c
+          sudo sed -i 's|#include <../android/binder_internal.h>|#include "../android/binder_internal.h"|g' common/drivers/rekernel/rekernel_binder.c
+          sudo sed -i '/#include <linux\/kprobes.h>/a #include <linux/seq_file.h>' common/drivers/rekernel/rekernel_binder.c
           sudo ls -l
           sudo rm -rf Re-Kernel
           sudo ls -l
@@ -421,9 +420,9 @@ jobs:
           git clone -b dev https://github.com/maxsteeel/nomount.git
           sudo mkdir -p common/fs/nomount
           sudo cp -f nomount/kernel/src/* common/fs/nomount
-          echo "CONFIG_NOMOUNT=y" >> common/arch/arm64/configs/gki_defconfig
-          echo "obj-\$(CONFIG_NOMOUNT)		+= nomount/" >> "common/fs/Makefile"
-          sed -i '/^source "fs\/unicode\/Kconfig"/i source "fs\/nomount\/Kconfig"' "common/fs/Kconfig"
+          sudo echo "CONFIG_NOMOUNT=y" >> common/arch/arm64/configs/gki_defconfig
+          sudo echo "obj-\$(CONFIG_NOMOUNT)		+= nomount/" >> "common/fs/Makefile"
+          sudo sed -i '/^source "fs\/unicode\/Kconfig"/i source "fs\/nomount\/Kconfig"' "common/fs/Kconfig"
           sudo ls -l
           sudo rm -rf nomount
           sudo ls -l
