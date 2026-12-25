@@ -162,8 +162,8 @@ jobs:
           wget https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/adios_patch/"${{ github.event.inputs.kernel_branch }}"/0002-Make-ADIOS-the-Default-I-O-scheduler.patch
           sudo patch -p1 < 0001-ADIOS-3.3.0.patch
           sudo patch -p1 < 0002-Make-ADIOS-the-Default-I-O-scheduler.patch
-          sudo echo "CONFIG_MQ_IOSCHED_ADIOS=y" >> ./common/arch/arm64/configs/gki_defconfig
-          sudo echo "CONFIG_MQ_IOSCHED_DEFAULT_ADIOS=y" >> ./common/arch/arm64/configs/gki_defconfig
+          sudo echo "CONFIG_MQ_IOSCHED_ADIOS=y" >> ./arch/arm64/configs/gki_defconfig
+          sudo echo "CONFIG_MQ_IOSCHED_DEFAULT_ADIOS=y" >> ./arch/arm64/configs/gki_defconfig
           sudo rm -rf 0001-ADIOS-3.3.0.patch
           sudo rm -rf 0002-Make-ADIOS-the-Default-I-O-scheduler.patch
           cd ..
