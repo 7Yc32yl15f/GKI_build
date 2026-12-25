@@ -155,7 +155,7 @@ jobs:
       - name: 启用ADIOS IO调度器
         if: inputs.adios_enable
         run: |
-          echo "正在启用三星SSG IO调度器(一加12等极少数机型开启后可能不开机,若出现bug请关闭此项)…"
+          echo "正在启用ADIOS IO调度器"
           cd kernel_workspace
           cd common
           wget https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/adios_patch/"${{ github.event.inputs.kernel_branch }}"/0001-ADIOS-3.3.0.patch
@@ -435,8 +435,6 @@ jobs:
           sudo cp -f nomount/kernel/src/* common/fs/nomount
           sudo chown -R runner:runner nomount
           sudo chown -R runner:runner common/fs/nomount
-          sudo ls -l common/fs/nomount
-          sudo ls -l common/fs
           sudo echo "CONFIG_NOMOUNT=y" >> common/arch/arm64/configs/gki_defconfig
           sudo echo "obj-\$(CONFIG_NOMOUNT)		+= nomount/" >> "common/fs/Makefile"
           sudo sed -i '/^source "fs\/unicode\/Kconfig"/i source "fs\/nomount\/Kconfig"' "common/fs/Kconfig"
