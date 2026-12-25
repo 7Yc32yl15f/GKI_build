@@ -1,0 +1,50 @@
+diff --git a/fs/f2fs/dir.c b/fs/f2fs/dir.c
+index 66ef31826077..3a5f7ea39285 100644
+--- a/fs/f2fs/dir.c
++++ b/fs/f2fs/dir.c
+@@ -401,7 +401,7 @@ start_find_bucket:
+ 		f2fs_put_page(dentry_page, 0);
+ 	}
+ 
+-	if (de)
++	if (de || IS_ERR(*res_page))
+ 		return de;
+ 
+ 	if (likely(use_hash)) {
+@@ -453,9 +453,11 @@ start_find_entry:
+ 	}
+ 
+ out:
++	if (IS_ERR(*res_page))
++		return NULL;
+ #if IS_ENABLED(CONFIG_UNICODE)
+-	if (f2fs_should_fallback_to_linear(dir) &&
+-		IS_CASEFOLDED(dir) && !de && use_hash) {
++	if (!de && use_hash && IS_CASEFOLDED(dir) &&
++	    f2fs_should_fallback_to_linear(dir)) {
+ 		use_hash = false;
+ 		goto start_find_entry;
+ 	}
+diff --git a/fs/f2fs/super.c b/fs/f2fs/super.c
+index 8f98b0d7c1c1..b9da874adf51 100644
+--- a/fs/f2fs/super.c
++++ b/fs/f2fs/super.c
+@@ -2198,7 +2198,8 @@ static void default_options(struct f2fs_sb_info *sbi)
+ 
+ 	f2fs_build_fault_attr(sbi, 0, 0);
+ 
+-	f2fs_set_lookup_mode(sbi, LOOKUP_PERF);
++	f2fs_set_lookup_mode(sbi, f2fs_sb_has_casefold(sbi) ?
++			     LOOKUP_COMPAT : LOOKUP_PERF);
+ }
+ 
+ #ifdef CONFIG_QUOTA
+@@ -4206,7 +4207,7 @@ static void f2fs_tuning_parameters(struct f2fs_sb_info *sbi)
+ 
+ 	/* adjust parameters according to the volume size */
+ 	if (sm_i->main_segments <= SMALL_VOLUME_SEGMENTS) {
+-		F2FS_OPTION(sbi).alloc_mode = ALLOC_MODE_REUSE;
++		f2fs_set_alloc_mode(sbi, ALLOC_MODE_REUSE);
+ 		if (f2fs_block_unit_discard(sbi))
+ 			sm_i->dcc_info->discard_granularity = 1;
+ 		sm_i->ipu_policy = 1 << F2FS_IPU_FORCE |

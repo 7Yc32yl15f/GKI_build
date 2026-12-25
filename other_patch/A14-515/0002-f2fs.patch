@@ -1,0 +1,41 @@
+diff --git a/fs/f2fs/dir.c b/fs/f2fs/dir.c
+index 1a9a4e8117f7..c5f628c3ebe5 100644
+--- a/fs/f2fs/dir.c
++++ b/fs/f2fs/dir.c
+@@ -372,7 +372,7 @@ start_find_bucket:
+ 		bidx++;
+ 	}
+ 
+-	if (de)
++	if (de || IS_ERR(*res_page))
+ 		return de;
+ 
+ 	if (likely(use_hash)) {
+@@ -424,9 +424,11 @@ start_find_entry:
+ 	}
+ 
+ out:
++	if (IS_ERR(*res_page))
++		return NULL;
+ #if IS_ENABLED(CONFIG_UNICODE)
+-	if (f2fs_should_fallback_to_linear(dir) &&
+-		IS_CASEFOLDED(dir) && !de && use_hash) {
++	if (!de && use_hash && IS_CASEFOLDED(dir) &&
++	    f2fs_should_fallback_to_linear(dir)) {
+ 		use_hash = false;
+ 		goto start_find_entry;
+ 	}
+diff --git a/fs/f2fs/super.c b/fs/f2fs/super.c
+index cf5fac280b2c..8908cafc3d7c 100644
+--- a/fs/f2fs/super.c
++++ b/fs/f2fs/super.c
+@@ -2216,7 +2216,8 @@ static void default_options(struct f2fs_sb_info *sbi)
+ 
+ 	f2fs_build_fault_attr(sbi, 0, 0);
+ 
+-	f2fs_set_lookup_mode(sbi, LOOKUP_PERF);
++	f2fs_set_lookup_mode(sbi, f2fs_sb_has_casefold(sbi) ?
++			     LOOKUP_COMPAT : LOOKUP_PERF);
+ }
+ 
+ #ifdef CONFIG_QUOTA
